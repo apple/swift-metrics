@@ -209,6 +209,7 @@ struct MetricsExtensionsTests {
         )
     }
 
+    @available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
     @Test func timerMeasure() async throws {
         // create our test metrics, avoid bootstrapping global MetricsSystem
         let metrics = TestMetrics()
@@ -246,6 +247,7 @@ struct MetricsExtensionsTests {
         )
     }
 
+    @available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
     @MainActor
     @Test func timerMeasureFromMainActor() async throws {
         // create our test metrics, avoid bootstrapping global MetricsSystem
