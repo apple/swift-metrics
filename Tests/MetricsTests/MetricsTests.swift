@@ -107,6 +107,7 @@ struct MetricsExtensionsTests {
     }
     #endif
 
+    @available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
     @Test func timerDuration() throws {
         let metrics = TestMetrics()
 
@@ -209,6 +210,7 @@ struct MetricsExtensionsTests {
         )
     }
 
+    @available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
     @Test func timerMeasure() async throws {
         // create our test metrics, avoid bootstrapping global MetricsSystem
         let metrics = TestMetrics()
@@ -225,6 +227,7 @@ struct MetricsExtensionsTests {
         #expect(expectedTimer.values[0] > delay.nanosecondsClamped, "expected delay to match")
     }
 
+    @available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
     @Test func timerMeasureSync() async throws {
         // create our test metrics, avoid bootstrapping global MetricsSystem
         let metrics = TestMetrics()
@@ -246,6 +249,7 @@ struct MetricsExtensionsTests {
         )
     }
 
+    @available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
     @MainActor
     @Test func timerMeasureFromMainActor() async throws {
         // create our test metrics, avoid bootstrapping global MetricsSystem
