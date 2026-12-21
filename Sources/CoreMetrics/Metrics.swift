@@ -690,6 +690,13 @@ public final class Timer {
         self.init(label: label, dimensions: dimensions, handler: handler, factory: MetricsSystem.factory)
     }
 
+    /// Converts a floating-point nanosecond count to `Int64`, saturating instead of trapping on overflow.
+    @inlinable
+    static func clampedNanoseconds(_ nanoseconds: Double) -> Int64 {
+        if nanoseconds <= Double(Int64.min) { return Int64.min }
+        return nanoseconds < Double(Int64.max) ? Int64(nanoseconds) : Int64.max
+    }
+
     /// Record a duration in nanoseconds.
     ///
     /// - parameters:
@@ -718,7 +725,7 @@ public final class Timer {
 
         let result = Int64(duration).multipliedReportingOverflow(by: 1000)
         if result.overflow {
-            self.recordNanoseconds(Int64.max)
+            self.recordNanoseconds(duration < 0 ? Int64.min : Int64.max)
         } else {
             self.recordNanoseconds(result.partialValue)
         }
@@ -731,7 +738,7 @@ public final class Timer {
     @inlinable
     public func recordMicroseconds<DataType: BinaryFloatingPoint>(_ duration: DataType) {
         let nanoseconds = Double(duration) * 1000
-        self.recordNanoseconds(nanoseconds < Double(Int64.max) ? Int64(nanoseconds) : Int64.max)
+        self.recordNanoseconds(Timer.clampedNanoseconds(nanoseconds))
     }
 
     /// Record a duration in milliseconds.
@@ -744,7 +751,7 @@ public final class Timer {
 
         let result = Int64(duration).multipliedReportingOverflow(by: 1_000_000)
         if result.overflow {
-            self.recordNanoseconds(Int64.max)
+            self.recordNanoseconds(duration < 0 ? Int64.min : Int64.max)
         } else {
             self.recordNanoseconds(result.partialValue)
         }
@@ -757,7 +764,7 @@ public final class Timer {
     @inlinable
     public func recordMilliseconds<DataType: BinaryFloatingPoint>(_ duration: DataType) {
         let nanoseconds = Double(duration) * 1_000_000
-        self.recordNanoseconds(nanoseconds < Double(Int64.max) ? Int64(nanoseconds) : Int64.max)
+        self.recordNanoseconds(Timer.clampedNanoseconds(nanoseconds))
     }
 
     /// Record a duration in seconds.
@@ -770,7 +777,7 @@ public final class Timer {
 
         let result = Int64(duration).multipliedReportingOverflow(by: 1_000_000_000)
         if result.overflow {
-            self.recordNanoseconds(Int64.max)
+            self.recordNanoseconds(duration < 0 ? Int64.min : Int64.max)
         } else {
             self.recordNanoseconds(result.partialValue)
         }
@@ -783,7 +790,7 @@ public final class Timer {
     @inlinable
     public func recordSeconds<DataType: BinaryFloatingPoint>(_ duration: DataType) {
         let nanoseconds = Double(duration) * 1_000_000_000
-        self.recordNanoseconds(nanoseconds < Double(Int64.max) ? Int64(nanoseconds) : Int64.max)
+        self.recordNanoseconds(Timer.clampedNanoseconds(nanoseconds))
     }
 }
 

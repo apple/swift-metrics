@@ -306,6 +306,19 @@ struct MetricsTests {
         #expect(testTimer.values[3] == Int64.max, "expected value to match")
     }
 
+    @Test func timerHandlesNegativeOverflow() throws {
+        let metrics = TestMetrics()
+        let timer = Timer(label: "test-timer", factory: metrics)
+        let testTimer = try metrics.expectTimer(timer)
+        timer.recordSeconds(Int64.min)
+        timer.recordMilliseconds(Int64.min)
+        timer.recordMicroseconds(Int64.min)
+        timer.recordSeconds(-Double.infinity)
+        timer.recordMilliseconds(-Double.greatestFiniteMagnitude)
+        timer.recordMicroseconds(-1e300)
+        #expect(testTimer.values == Array(repeating: Int64.min, count: 6), "expected values to match")
+    }
+
     @Test func timerHandlesUnsignedOverflow() throws {
         // create our test metrics, avoid bootstrapping global MetricsSystem
         let metrics = TestMetrics()
