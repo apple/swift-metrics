@@ -766,6 +766,30 @@ struct MetricsTests {
         #expect(factory.didCallDestroyCounter)
     }
 
+    @Test func destroyingMetricsAfterResetPreservesReplacements() {
+        let metrics = TestMetrics()
+        let counter = Counter(label: "requests", factory: metrics)
+        let meter = Meter(label: "active", factory: metrics)
+        let recorder = Recorder(label: "size", factory: metrics)
+        let timer = Timer(label: "duration", factory: metrics)
+
+        metrics.reset()
+        Counter(label: "requests", factory: metrics).increment()
+        Meter(label: "active", factory: metrics).set(2.0)
+        Recorder(label: "size", factory: metrics).record(3.0)
+        Timer(label: "duration", factory: metrics).recordNanoseconds(4)
+
+        counter.destroy()
+        meter.destroy()
+        recorder.destroy()
+        timer.destroy()
+
+        #expect(metrics.counters.first?.lastValue == 1)
+        #expect(metrics.meters.first?.lastValue == 2.0)
+        #expect(metrics.recorders.first?.lastValue == 3.0)
+        #expect(metrics.timers.first?.lastValue == 4)
+    }
+
     @Test func destroyingGauge() throws {
         let metrics = TestMetrics()
 
