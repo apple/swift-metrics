@@ -66,6 +66,7 @@ public final class TestMetrics: MetricsFactory {
 
     /// Reset method to destroy all created ``TestCounter``, ``TestMeter``, ``TestRecorder`` and ``TestTimer``.
     /// Invoke this method in between test runs to verify that Counters are created as needed.
+    /// Destroying an old metric after a reset leaves any new metric with the same label and dimensions intact.
     public func reset() {
         self.lock.withLock {
             self._counters = [:]
@@ -122,7 +123,7 @@ public final class TestMetrics: MetricsFactory {
     public func destroyCounter(_ handler: CounterHandler) {
         if let testCounter = handler as? TestCounter {
             self.lock.withLockVoid {
-                self._counters.removeValue(forKey: testCounter.key)
+                self._counters.removeIfCurrent(testCounter)
             }
         }
     }
@@ -130,7 +131,7 @@ public final class TestMetrics: MetricsFactory {
     public func destroyMeter(_ handler: MeterHandler) {
         if let testMeter = handler as? TestMeter {
             self.lock.withLockVoid { () in
-                self._meters.removeValue(forKey: testMeter.key)
+                self._meters.removeIfCurrent(testMeter)
             }
         }
     }
@@ -138,7 +139,7 @@ public final class TestMetrics: MetricsFactory {
     public func destroyRecorder(_ handler: RecorderHandler) {
         if let testRecorder = handler as? TestRecorder {
             self.lock.withLockVoid {
-                self._recorders.removeValue(forKey: testRecorder.key)
+                self._recorders.removeIfCurrent(testRecorder)
             }
         }
     }
@@ -146,8 +147,16 @@ public final class TestMetrics: MetricsFactory {
     public func destroyTimer(_ handler: TimerHandler) {
         if let testTimer = handler as? TestTimer {
             self.lock.withLockVoid {
-                self._timers.removeValue(forKey: testTimer.key)
+                self._timers.removeIfCurrent(testTimer)
             }
+        }
+    }
+}
+
+extension Dictionary where Key == TestMetrics.FullKey, Value: TestMetric & AnyObject {
+    fileprivate mutating func removeIfCurrent(_ metric: Value) {
+        if let index = self.index(forKey: metric.key), self[index].value === metric {
+            self.remove(at: index)
         }
     }
 }
