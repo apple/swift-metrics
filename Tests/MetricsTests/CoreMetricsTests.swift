@@ -330,6 +330,54 @@ struct MetricsTests {
         #expect(testTimer.values[3] == Int64.max, "expected value to match")
     }
 
+    @Test func timerHandlesNegativeOverflow() throws {
+        // create our test metrics, avoid bootstrapping global MetricsSystem
+        let metrics = TestMetrics()
+        // run the test
+        let timer = Timer(label: "test-timer", factory: metrics)
+        let testTimer = try metrics.expectTimer(timer)
+        // nano (integer)
+        timer.recordNanoseconds(Int64.min)
+        #expect(testTimer.values.count == 1, "expected number of entries to match")
+        #expect(testTimer.values[0] == Int64.min, "expected value to match")
+        // micro (integer)
+        timer.recordMicroseconds(Int64.min)
+        #expect(testTimer.values.count == 2, "expected number of entries to match")
+        #expect(testTimer.values[1] == Int64.min, "expected value to match")
+        // milli (integer)
+        timer.recordMilliseconds(Int64.min)
+        #expect(testTimer.values.count == 3, "expected number of entries to match")
+        #expect(testTimer.values[2] == Int64.min, "expected value to match")
+        // seconds (integer)
+        timer.recordSeconds(Int64.min)
+        #expect(testTimer.values.count == 4, "expected number of entries to match")
+        #expect(testTimer.values[3] == Int64.min, "expected value to match")
+        // micro (double)
+        timer.recordMicroseconds(-Double(Int64.max))
+        #expect(testTimer.values.count == 5, "expected number of entries to match")
+        #expect(testTimer.values[4] == Int64.min, "expected value to match")
+        // milli (double)
+        timer.recordMilliseconds(-Double(Int64.max))
+        #expect(testTimer.values.count == 6, "expected number of entries to match")
+        #expect(testTimer.values[5] == Int64.min, "expected value to match")
+        // seconds (double)
+        timer.recordSeconds(-Double(Int64.max))
+        #expect(testTimer.values.count == 7, "expected number of entries to match")
+        #expect(testTimer.values[6] == Int64.min, "expected value to match")
+        // negative infinity
+        timer.recordSeconds(-Double.infinity)
+        #expect(testTimer.values.count == 8, "expected number of entries to match")
+        #expect(testTimer.values[7] == Int64.min, "expected value to match")
+        // NaN
+        timer.recordSeconds(Double.nan)
+        #expect(testTimer.values.count == 9, "expected number of entries to match")
+        #expect(testTimer.values[8] == 0, "expected value to match")
+        // ordinary negative value passes through scaled
+        timer.recordMilliseconds(-5)
+        #expect(testTimer.values.count == 10, "expected number of entries to match")
+        #expect(testTimer.values[9] == -5_000_000, "expected value to match")
+    }
+
     #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
     @available(macOS 11, iOS 14, tvOS 14, watchOS 7, *)
     @Test func timerHandlesFloat16Durations() throws {

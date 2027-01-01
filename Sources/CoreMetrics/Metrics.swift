@@ -705,7 +705,26 @@ public final class Timer {
     ///   - duration: Duration to record.
     @inlinable
     public func recordNanoseconds<DataType: BinaryInteger>(_ duration: DataType) {
-        self.recordNanoseconds(duration >= Int64.max ? Int64.max : Int64(duration))
+        if duration > Int64.max {
+            self.recordNanoseconds(Int64.max)
+        } else if duration < Int64.min {
+            self.recordNanoseconds(Int64.min)
+        } else {
+            self.recordNanoseconds(Int64(duration))
+        }
+    }
+
+    @usableFromInline
+    internal static func clampNanoseconds(_ nanoseconds: Double) -> Int64 {
+        if nanoseconds.isNaN {
+            return 0
+        } else if nanoseconds < Double(Int64.min) {
+            return Int64.min
+        } else if nanoseconds < Double(Int64.max) {
+            return Int64(nanoseconds)
+        } else {
+            return Int64.max
+        }
     }
 
     /// Record a duration in microseconds.
@@ -715,10 +734,11 @@ public final class Timer {
     @inlinable
     public func recordMicroseconds<DataType: BinaryInteger>(_ duration: DataType) {
         guard duration <= Int64.max else { return self.recordNanoseconds(Int64.max) }
+        guard duration >= Int64.min else { return self.recordNanoseconds(Int64.min) }
 
         let result = Int64(duration).multipliedReportingOverflow(by: 1000)
         if result.overflow {
-            self.recordNanoseconds(Int64.max)
+            self.recordNanoseconds(duration < 0 ? Int64.min : Int64.max)
         } else {
             self.recordNanoseconds(result.partialValue)
         }
@@ -731,7 +751,7 @@ public final class Timer {
     @inlinable
     public func recordMicroseconds<DataType: BinaryFloatingPoint>(_ duration: DataType) {
         let nanoseconds = Double(duration) * 1000
-        self.recordNanoseconds(nanoseconds < Double(Int64.max) ? Int64(nanoseconds) : Int64.max)
+        self.recordNanoseconds(Self.clampNanoseconds(nanoseconds))
     }
 
     /// Record a duration in milliseconds.
@@ -741,10 +761,11 @@ public final class Timer {
     @inlinable
     public func recordMilliseconds<DataType: BinaryInteger>(_ duration: DataType) {
         guard duration <= Int64.max else { return self.recordNanoseconds(Int64.max) }
+        guard duration >= Int64.min else { return self.recordNanoseconds(Int64.min) }
 
         let result = Int64(duration).multipliedReportingOverflow(by: 1_000_000)
         if result.overflow {
-            self.recordNanoseconds(Int64.max)
+            self.recordNanoseconds(duration < 0 ? Int64.min : Int64.max)
         } else {
             self.recordNanoseconds(result.partialValue)
         }
@@ -757,7 +778,7 @@ public final class Timer {
     @inlinable
     public func recordMilliseconds<DataType: BinaryFloatingPoint>(_ duration: DataType) {
         let nanoseconds = Double(duration) * 1_000_000
-        self.recordNanoseconds(nanoseconds < Double(Int64.max) ? Int64(nanoseconds) : Int64.max)
+        self.recordNanoseconds(Self.clampNanoseconds(nanoseconds))
     }
 
     /// Record a duration in seconds.
@@ -767,10 +788,11 @@ public final class Timer {
     @inlinable
     public func recordSeconds<DataType: BinaryInteger>(_ duration: DataType) {
         guard duration <= Int64.max else { return self.recordNanoseconds(Int64.max) }
+        guard duration >= Int64.min else { return self.recordNanoseconds(Int64.min) }
 
         let result = Int64(duration).multipliedReportingOverflow(by: 1_000_000_000)
         if result.overflow {
-            self.recordNanoseconds(Int64.max)
+            self.recordNanoseconds(duration < 0 ? Int64.min : Int64.max)
         } else {
             self.recordNanoseconds(result.partialValue)
         }
@@ -783,7 +805,7 @@ public final class Timer {
     @inlinable
     public func recordSeconds<DataType: BinaryFloatingPoint>(_ duration: DataType) {
         let nanoseconds = Double(duration) * 1_000_000_000
-        self.recordNanoseconds(nanoseconds < Double(Int64.max) ? Int64(nanoseconds) : Int64.max)
+        self.recordNanoseconds(Self.clampNanoseconds(nanoseconds))
     }
 }
 
